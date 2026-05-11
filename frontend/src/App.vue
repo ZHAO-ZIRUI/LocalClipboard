@@ -3,6 +3,16 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 const STORAGE_KEY = 'localClipboard:lastToken'
 const SEND_DELAY_MS = 180
+const INACTIVITY_TIMEOUT_MS = 8 * 60 * 60 * 1000
+const ACTIVITY_EVENTS = [
+  'keydown',
+  'mousedown',
+  'mousemove',
+  'pointerdown',
+  'touchstart',
+  'input',
+  'wheel',
+]
 
 const tokenInput = ref(localStorage.getItem(STORAGE_KEY) || '')
 const activeToken = ref('')
@@ -15,6 +25,9 @@ const textareaRef = ref(null)
 let socket = null
 let sendTimer = null
 let reconnectTimer = null
+let inactivityTimer = null
+let activityTracking = false
+let lastActivityAt = 0
 let reconnectAttempts = 0
 let applyingRemoteSnapshot = false
 let manualDisconnect = false
@@ -63,6 +76,7 @@ function enterClipboard() {
   errorMessage.value = ''
   reconnectAttempts = 0
   manualDisconnect = false
+  startInactivityTracking()
   openSocket()
 
   nextTick(() => textareaRef.value?.focus())
@@ -77,6 +91,7 @@ function leaveClipboard() {
   errorMessage.value = ''
   clearTimeout(sendTimer)
   clearTimeout(reconnectTimer)
+  stopInactivityTracking()
   sendTimer = null
   reconnectTimer = null
 
@@ -84,6 +99,59 @@ function leaveClipboard() {
     socket.close()
     socket = null
   }
+}
+
+function startInactivityTracking() {
+  if (!activityTracking) {
+    for (const eventName of ACTIVITY_EVENTS) {
+      window.addEventListener(eventName, noteActivity, { passive: true })
+    }
+    activityTracking = true
+  }
+
+  lastActivityAt = 0
+  resetInactivityTimer()
+}
+
+function stopInactivityTracking() {
+  clearTimeout(inactivityTimer)
+  inactivityTimer = null
+
+  if (!activityTracking) {
+    return
+  }
+
+  for (const eventName of ACTIVITY_EVENTS) {
+    window.removeEventListener(eventName, noteActivity)
+  }
+  activityTracking = false
+}
+
+function noteActivity() {
+  if (!activeToken.value) {
+    return
+  }
+
+  const now = Date.now()
+  if (now - lastActivityAt < 1000) {
+    return
+  }
+
+  lastActivityAt = now
+  resetInactivityTimer()
+}
+
+function resetInactivityTimer() {
+  clearTimeout(inactivityTimer)
+
+  if (!activeToken.value) {
+    inactivityTimer = null
+    return
+  }
+
+  inactivityTimer = setTimeout(() => {
+    leaveClipboard()
+  }, INACTIVITY_TIMEOUT_MS)
 }
 
 function openSocket() {
@@ -232,4 +300,3 @@ onBeforeUnmount(() => {
     </section>
   </main>
 </template>
-

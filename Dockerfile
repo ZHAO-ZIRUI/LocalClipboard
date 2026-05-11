@@ -1,4 +1,4 @@
-ARG APP_VERSION=0.1.0
+ARG APP_VERSION=0.1.1
 
 FROM node:22-alpine AS frontend-builder
 
@@ -12,7 +12,7 @@ RUN npm run build
 
 FROM python:3.14-slim AS runtime
 
-ARG APP_VERSION=0.1.0
+ARG APP_VERSION=0.1.1
 
 LABEL org.opencontainers.image.title="LocalClipboard" \
       org.opencontainers.image.description="Intranet plain-text clipboard built with Vue and FastAPI" \

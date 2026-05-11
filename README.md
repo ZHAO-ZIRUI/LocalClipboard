@@ -30,20 +30,20 @@ VITE_API_BASE=http://192.168.1.10:8000 npm run dev -- --host 0.0.0.0
 
 ## Docker 打包
 
-构建 `0.1.0` 镜像：
+构建 `0.1.1` 镜像：
 
 ```bash
-docker build -t local-clipboard:0.1.0 .
+docker build -t local-clipboard:0.1.1 .
 ```
 
 运行容器：
 
 ```bash
-docker run --rm -p 8000:8000 local-clipboard:0.1.0
+docker run --rm -p 8888:8000 local-clipboard:0.1.1
 ```
 
-容器启动后，本机访问 `http://localhost:8000/`。同一内网设备访问时使用：
+容器启动后，本机访问 `http://localhost:8888/`。同一内网设备访问时使用：
 
 ```text
-http://<运行机器内网IP>:8000/
+http://<运行机器内网IP>:8888/
 ```
