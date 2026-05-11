@@ -290,13 +290,15 @@ onBeforeUnmount(() => {
 
       <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
 
-      <textarea
-        ref="textareaRef"
-        v-model="content"
-        class="clipboard-text"
-        placeholder="在这里粘贴或输入纯文本。同一 Token 的其他设备会自动同步。"
-        spellcheck="false"
-      />
+      <div class="editor">
+        <textarea
+          ref="textareaRef"
+          v-model="content"
+          class="clipboard-text"
+          placeholder="在这里粘贴或输入纯文本。同一 Token 的其他设备会自动同步。"
+          spellcheck="false"
+        />
+      </div>
     </section>
   </main>
 </template>
